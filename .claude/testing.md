@@ -70,7 +70,8 @@ Priority order:
    `utils/format.ts`, `validation/*.validation.ts`. Highest value per line, zero
    setup.
 2. **Behavior we deliberately built** — the double-click cooldown guard in
-   `useDisableDelay` / `Button`, API message extraction in `handleError`.
+   `useDisableDelay` / `Button`, API message extraction in `handleError`, the
+   token refresh in `services/http.ts` and the route guard in `proxy.ts`.
 3. **Component contracts** — renders expected accessible roles/states, forwards
    form values and validation errors, invokes callbacks.
 
