@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: "Decisions already made in this Next.js app: route guards in proxy.ts, Cache Components and ClientOnly, zero-FOUC dark mode, session cookies, token refresh, error boundaries, API errors, the TypeScript pin, 'use client' placement and the AGENTS.md block next dev writes. Read before touching routing, auth, dark mode or dependencies."
+---
+
 # Gotchas
 
 Traps in this project that cost real debugging time. Each one is a decision

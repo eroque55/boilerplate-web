@@ -1,3 +1,9 @@
+---
+trigger: glob
+globs: '**/*.test.ts, **/*.test.tsx, src/test/**, vitest.config.mts'
+description: 'How tests are written here: Vitest + Testing Library, renderWithProviders, SVGs, timers and what to test.'
+---
+
 # Testing
 
 Read this before writing or fixing a test.
