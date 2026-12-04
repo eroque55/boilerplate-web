@@ -4,8 +4,7 @@ export const queryKeys = {
   },
 } as const;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type ExtractQueryKey<T> = T extends (...args: any[]) => infer R ? R : T;
+type ExtractQueryKey<T> = T extends (...args: never[]) => infer R ? R : T;
 
 export type TQueryKey = {
   [K in keyof typeof queryKeys]: {

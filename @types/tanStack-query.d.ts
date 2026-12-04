@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/consistent-type-definitions */
+/* eslint-disable @typescript-eslint/consistent-type-definitions -- module augmentation only merges into an interface, never into a type */
 import { TQueryKey } from '@/constants/queryKeys';
 import '@tanstack/react-query';
 

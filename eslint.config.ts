@@ -14,6 +14,8 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+import localPlugin from './eslint/local-plugin.js';
+
 export default defineConfig([
   globalIgnores([
     'node_modules/*',
@@ -23,6 +25,11 @@ export default defineConfig([
     'coverage/**',
     'next-env.d.ts',
   ]),
+  {
+    linterOptions: {
+      reportUnusedDisableDirectives: 'error',
+    },
+  },
   tseslint.configs.recommended,
   js.configs.recommended,
   eslintPluginPrettierRecommended,
@@ -39,6 +46,7 @@ export default defineConfig([
     plugins: {
       js,
       'prefer-arrow-functions': preferArrowFunctions,
+      local: localPlugin,
     },
     extends: ['js/recommended'],
     languageOptions: {
@@ -219,6 +227,24 @@ export default defineConfig([
       'require-await': 'error',
 
       // Custom boundaries
+      // Rules from AGENTS.md that would otherwise live only in prose
+      'local/require-disable-description': 'error',
+      'local/screen-boundaries': 'error',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "TemplateLiteral MemberExpression[object.name='colors']",
+          message:
+            'Do not build colors from strings (`${colors.alert.error}1F`). Add the shade to theme/colors.ts or use a Tailwind opacity modifier (`bg-alert-error/10`).',
+        },
+        {
+          selector:
+            "JSXAttribute[name.name='style'] ConditionalExpression[test.name='isDark']",
+          message:
+            'Theme with paired classes (`text-neutral-900 dark:text-neutral-100`), not `isDark ?` in style.',
+        },
+      ],
+
       'no-restricted-imports': [
         'error',
         {
@@ -243,6 +269,95 @@ export default defineConfig([
               group: ['../../../*'],
               message:
                 'Relative imports with more than 2 levels are not allowed. Use absolute imports instead.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}', 'src/test/**'],
+    rules: {
+      // A file past this size is doing more than one job: split it into
+      // components, hooks or helpers before adding to it.
+      'max-lines': [
+        'error',
+        { max: 300, skipBlankLines: true, skipComments: true },
+      ],
+      // The layers in AGENTS.md ("Layering" and "Data flow"): dependencies
+      // point downward only, and screens reach the API through hooks/api.
+      'import-x/no-restricted-paths': [
+        'error',
+        {
+          zones: [
+            {
+              target: [
+                './src/utils',
+                './src/types',
+                './src/constants',
+                './src/theme',
+                './src/validation',
+              ],
+              from: [
+                './src/app',
+                './src/components',
+                './src/contexts',
+                './src/hooks',
+                './src/services',
+                './src/store',
+              ],
+              message:
+                'utils, types, constants, theme and validation sit at the bottom of the layers and import nothing above them.',
+            },
+            {
+              target: './src/services',
+              from: [
+                './src/app',
+                './src/components',
+                './src/contexts',
+                './src/hooks',
+              ],
+              message:
+                'services are plain async functions: no React, no hooks, no components.',
+            },
+            {
+              target: './src/store',
+              from: [
+                './src/app',
+                './src/components',
+                './src/contexts',
+                './src/hooks',
+                './src/services',
+              ],
+              message: 'Stores sit below hooks and components.',
+            },
+            {
+              target: ['./src/hooks', './src/contexts'],
+              from: ['./src/app', './src/components'],
+              message: 'Hooks and contexts never import screens or components.',
+            },
+            {
+              target: './src/components',
+              from: './src/app',
+              message: 'Components never import routes.',
+            },
+            {
+              target: ['./src/components/ui', './src/components/layout'],
+              from: './src/components/screens',
+              message:
+                'ui/ and layout/ are shared by every screen and never import a single screen.',
+            },
+            {
+              target: ['./src/app', './src/components'],
+              from: './src/services/api',
+              message:
+                'Screens and components call the API through hooks/api, never services/api directly.',
+            },
+            {
+              target: './src',
+              from: './src/test',
+              message: 'Test helpers are only imported by tests.',
             },
           ],
         },
@@ -278,7 +393,7 @@ export default defineConfig([
     ...tseslint.configs.disableTypeChecked,
   },
   {
-    files: ['**/*.config.*'],
+    files: ['**/*.config.*', 'eslint/**'],
     rules: {
       '@typescript-eslint/no-require-imports': 'off',
       '@typescript-eslint/no-var-requires': 'off',

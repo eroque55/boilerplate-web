@@ -1,6 +1,6 @@
 'use client';
 
-// eslint-disable-next-line no-restricted-imports
+// eslint-disable-next-line no-restricted-imports -- this is the Image wrapper every screen must use instead
 import NextImage, { ImageProps } from 'next/image';
 import { useState } from 'react';
 

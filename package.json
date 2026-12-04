@@ -12,8 +12,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "lint:fix": "eslint --fix",
+    "lint": "eslint --max-warnings 0",
+    "lint:fix": "eslint --fix --max-warnings 0",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "typecheck": "next typegen && tsc --noEmit",
@@ -72,6 +72,7 @@
     "husky": "^9.1.7",
     "jiti": "^2.7.0",
     "jsdom": "^31.0.0",
+    "lint-staged": "17.6.2",
     "prettier": "^3.10.1",
     "prettier-plugin-classnames": "^0.10.5",
     "prettier-plugin-merge": "^0.10.2",
@@ -82,5 +83,9 @@
     "vite": "^8.3.8",
     "vite-plugin-svgr": "^5.2.0",
     "vitest": "^5.1.0"
+  },
+  "lint-staged": {
+    "*.{js,mjs,cjs,ts,mts,cts,tsx}": "eslint --fix --max-warnings 0",
+    "*.{json,md,yml,yaml,css}": "prettier --write"
   }
 }
