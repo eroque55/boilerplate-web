@@ -81,10 +81,15 @@ writing code in that area, not after something breaks.
    built from strings.
 3. **Theme with paired classes** (`bg-white dark:bg-neutral-900`), not with
    `isDark ? … : …` in `style`.
-4. **A component lives at the lowest common ancestor of its consumers.** One
-   screen → `components/screens/<route>`; more than one → `components/ui`.
-5. **Screens reach the API only through `hooks/api`.**
-6. **English in code, Portuguese only in strings the user reads.**
+4. **Generic UI goes in `components/ui` from its first use; domain UI goes
+   in `components/screens/<route>`.** See "Components".
+5. **Extend `ui/` before inlining.** When a `ui/` component covers part of the
+   need, add the missing generic prop to it instead of rewriting its markup in
+   a screen.
+6. **A screen's `index.tsx` only orchestrates.** Hooks, state and composition;
+   no hand-built controls, no long inline loading/empty/error markup.
+7. **Screens reach the API only through `hooks/api`.**
+8. **English in code, Portuguese only in strings the user reads.**
 
 ## Enforced by the linter
 
@@ -100,7 +105,8 @@ you know the reason before you hit them.
 | Layers point downward; screens never import `services/api`              | `import-x/no-restricted-paths`      |
 | A route imports only its own screen components (or an ancestor route's) | `local/screen-boundaries`           |
 | `ui/` and `layout/` never import `screens/`                             | `import-x/no-restricted-paths`      |
-| No file over 300 lines (tests excluded)                                 | `max-lines`                         |
+| Screen entry `index.tsx` ≤ 150 lines, components ≤ 200, the rest ≤ 300  | `max-lines`                         |
+| Only `app/` imports `src/server/`, and it imports no client code        | `import-x/no-restricted-paths`      |
 | `eslint-disable` names the rule and gives a reason                      | `local/require-disable-description` |
 | No import cycles                                                        | `import-x/no-cycle`                 |
 | Zero warnings                                                           | `--max-warnings 0`                  |
@@ -125,7 +131,7 @@ src/
     (auth)/           Unauthenticated routes (/login)
     (main)/           Authenticated shell + routes (/home)
   components/
-    ui/               Generic pieces. Consumed by more than one screen.
+    ui/               Generic pieces with no domain knowledge.
     layout/           App chrome (AppHeader, ClientOnly, Providers).
     screens/          Mirror of app/. Single-screen components.
   constants/          App metadata, routes, storage keys, typed query keys.
@@ -143,6 +149,7 @@ src/
   types/              Domain and API types (TUser, TAuthSession, TProblemDetails)
   utils/              Pure helpers + cookie/session utilities. No React.
   validation/         Zod config (zod.ts) + form schemas (*.validation.ts)
+  server/             Optional. Server-only code for Route Handlers (see below)
   env.ts              Fail-fast environment variable validation
   proxy.ts            Next.js request proxy (optimistic route guard)
 @types/               Ambient declarations, module augmentation
@@ -175,22 +182,60 @@ Screen → hooks/api/useThing → services/api/thing → services/http (axios)
 
 ### Components
 
-Three buckets. Which one a component belongs to follows from a single rule:
+Where a component lives follows from **what it knows**, not from how many
+screens use it today.
 
-> **A component lives at the lowest common ancestor of its consumers.**
+| The component                                                  | Lives in                                              |
+| -------------------------------------------------------------- | ----------------------------------------------------- |
+| Knows nothing of the domain (props are text, numbers, slots)   | `components/ui/`, **from its first use**              |
+| Knows the domain (takes a `TUser`, calls a hook, shows a rule) | `components/screens/<route>/Name/`                    |
+| Domain component shared by sibling routes                      | Their common ancestor folder in `screens/`            |
+| Used by one parent component only                              | Nested inside that parent's folder                    |
+| The screen itself                                              | `components/screens/<route>/index.tsx` (orchestrator) |
 
-| Consumers                           | Lives in                              |
-| ----------------------------------- | ------------------------------------- |
-| One parent component                | Nested inside that parent's folder    |
-| Two siblings inside the same screen | Hoisted to their shared parent folder |
-| More than one screen                | `components/ui/`                      |
+A search field, a pagination bar, a page header, an empty or error state are
+generic even when only one screen exists: build them in `ui/` on the first
+screen that needs them. `UsersTable`, `UserFormModal` and `KanbanColumn` know
+the domain and stay with their route. If a generic component in `screens/`
+turns out to be reusable, move it to `ui/`; if a `ui/` component starts taking
+domain types, it was never generic: move it back.
 
-`ui/` is not a special category — it is the root of that tree, the common
-ancestor of everything. When a component in `screens/` gains a consumer in
-another screen, it moves to `ui/`.
+`ui/` is flat: no atoms/molecules folders. The barrel `ui/index.ts` stays free
+of `'use client'` (see `.agents/rules/gotchas.md`).
 
-`layout/` is the exception to the rule: it holds app chrome — the shell around
-screens rather than content inside them (`AppHeader`, `ClientOnly`, `Providers`).
+#### Extend `ui/` before inlining
+
+Before writing markup in a screen, look in `ui/` (`EmptyComponent`,
+`ErrorState`, `SearchInput`, `Pagination`, `PageHeader`, `Input`, `Tab`,
+`Button`, …). When one covers part of the need, **add the missing generic
+prop** (`description`, `action`, `onClear`, a variant) to it, keep the existing
+props working and cover the new behavior in its test. Never copy its markup
+into the screen. A generic prop describes the UI (`description`); a domain prop
+(`userRole`) means the component belongs in `screens/`.
+
+#### The screen is an orchestrator
+
+`components/screens/<route>/index.tsx` calls the `hooks/api` hooks, holds the
+screen state (filters, URL params, which modal is open) and composes `ui/` and
+its own domain components:
+
+```tsx
+<PageHeader actions={<Button text="Novo usuário" />} title="Usuários" />
+<SearchInput value={search} onChange={setSearch} />
+{isError ? (
+  <ErrorState error={error} onRetry={refetch} />
+) : (
+  <UsersTable users={data?.data ?? []} />
+)}
+{data && <Pagination {...data.meta} onPageChange={setPage} />}
+```
+
+The lint holds it to 150 lines (blank lines and comments not counted) and any
+other component to 200. When a screen nears the limit, extract a domain
+component or a hook; never raise the limit.
+
+`layout/` holds app chrome — the shell around screens rather than content
+inside them (`AppHeader`, `ClientOnly`, `Providers`).
 
 #### Why `screens/` exists
 
@@ -225,9 +270,9 @@ already have been hoisted.
 | Adding                                     | Goes in                                                       |
 | ------------------------------------------ | ------------------------------------------------------------- |
 | A route                                    | `src/app/(auth)/` or `src/app/(main)/`, as `name/page.tsx`    |
-| A component used by several screens        | `src/components/ui/Name/index.tsx` + export in `index.ts`     |
+| A generic component (no domain knowledge)  | `src/components/ui/Name/index.tsx` + export in `index.ts`     |
 | App chrome (header, shell, wrapper)        | `src/components/layout/Name/index.tsx` + export in `index.ts` |
-| A component used by one screen only        | `src/components/screens/<mirror of the route>/Name/index.tsx` |
+| A domain component                         | `src/components/screens/<mirror of the route>/Name/index.tsx` |
 | A sub-component used by one component only | Nested: `Parent/Child/index.tsx`                              |
 | An endpoint                                | Function in `services/api/`, hook in `hooks/api/`             |
 | A reusable hook                            | `hooks/common/`, exported through `hooks/common/index.ts`     |
@@ -236,6 +281,20 @@ already have been hoisted.
 | A form schema                              | `validation/name.validation.ts`                               |
 | A domain type                              | `types/`                                                      |
 | An SVG icon                                | `assets/icons/Name.svg` + export in `assets/icons/index.ts`   |
+| Server-only code (Route Handlers)          | `src/server/`, imported only from `src/app/`                  |
+
+### Server-only code (`src/server/`)
+
+The boilerplate talks to an external API, so `src/server/` does not exist.
+When a project adds its own Route Handlers (`src/app/api/.../route.ts`) as a
+backend-for-frontend, the code they run (database access, secrets, calls to
+third-party APIs with private keys) lives in `src/server/`. Add the
+`server-only` package (`yarn add server-only`; Next.js would resolve it
+without, but `import-x/no-unresolved` would not) and start each of its files
+with `import 'server-only'`, so a client import fails the build. Keep
+route handlers thin, like the API's controllers. The lint lets only `src/app/`
+import it and keeps client code (`components`, `hooks`, `contexts`, `store`,
+`services`) out of it.
 
 ### The API contract
 

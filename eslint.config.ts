@@ -359,8 +359,62 @@ export default defineConfig([
               from: './src/test',
               message: 'Test helpers are only imported by tests.',
             },
+            {
+              target: [
+                './src/components',
+                './src/contexts',
+                './src/hooks',
+                './src/services',
+                './src/store',
+                './src/utils',
+                './src/types',
+                './src/constants',
+                './src/theme',
+                './src/validation',
+              ],
+              from: './src/server',
+              message:
+                'src/server is server-only code (Route Handlers, secrets, database). Only src/app imports it.',
+            },
+            {
+              target: './src/server',
+              from: [
+                './src/components',
+                './src/contexts',
+                './src/hooks',
+                './src/services',
+                './src/store',
+              ],
+              message:
+                'src/server runs on the server and never imports client code.',
+            },
           ],
         },
+      ],
+    },
+  },
+  {
+    files: ['src/components/**/*.tsx'],
+    ignores: ['**/*.test.tsx'],
+    rules: {
+      // A component past this size holds more than one piece of UI: split
+      // the pieces into child components ("Components" in AGENTS.md).
+      'max-lines': [
+        'error',
+        { max: 200, skipBlankLines: true, skipComments: true },
+      ],
+    },
+  },
+  {
+    // A screen's entry file (no PascalCase folder in its path) only
+    // orchestrates: hooks, state and the composition of ui/ and its own
+    // components. Markup that pushes it past this belongs in a component.
+    files: ['src/components/screens/**/index.tsx'],
+    ignores: ['src/components/screens/**/[A-Z]*/**'],
+    rules: {
+      'max-lines': [
+        'error',
+        { max: 150, skipBlankLines: true, skipComments: true },
       ],
     },
   },

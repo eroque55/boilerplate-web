@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Decisions already made in this Next.js app: route guards in proxy.ts, Cache Components and ClientOnly, zero-FOUC dark mode, session cookies, token refresh, error boundaries, API errors, the TypeScript pin, 'use client' placement and the AGENTS.md block next dev writes. Read before touching routing, auth, dark mode or dependencies."
+description: "Decisions already made in this Next.js app: route guards in proxy.ts, Cache Components and ClientOnly, dynamic [id] routes, zero-FOUC dark mode, session cookies, token refresh, error boundaries, API errors, the TypeScript pin, 'use client' placement and the AGENTS.md block next dev writes. Read before touching routing, auth, dark mode or dependencies."
 ---
 
 # Gotchas
@@ -38,6 +38,32 @@ Instead:
 2. Authenticated pages (`app/(main)/home/page.tsx`) wrap their screen component
    in `<ClientOnly>`, so Next.js prerenders the static layout shell instantly
    and mounts the user-dependent client screen cleanly after hydration.
+
+### Dynamic routes (`[id]/page.tsx`)
+
+Under `cacheComponents`, a dynamic param not listed by `generateStaticParams`
+is runtime data. A `page.tsx` that does `await params` outside `<Suspense>`
+fails `next build` ("blocking-prerender-dynamic", verified with this setup).
+Keep the authenticated dynamic page static and read the param on the client:
+
+```tsx
+// app/(main)/projects/[id]/page.tsx — no params, no async
+const ProjectPage = () => (
+  <ClientOnly>
+    <Project />
+  </ClientOnly>
+);
+
+// components/screens/main/projects/[id]/index.tsx
+('use client');
+const Project = () => {
+  const { id } = useParams<{ id: string }>();
+  // …
+};
+```
+
+The screen mirror keeps the brackets (`screens/main/projects/[id]`), and
+`local/screen-boundaries` treats `[id]` as a route segment.
 
 ## Zero-FOUC dark mode & `useSyncExternalStore`
 
@@ -120,9 +146,14 @@ JavaScript compiler API required by `typescript-eslint`'s `projectService`
 ## `'use client'` lives on interactive leaf components, never on barrels
 
 `src/components/ui/index.ts` re-exports both pure Server-compatible components
-(`Icon`, `Shimmer`, `Spinner`, `Divider`, `EmptyComponent`, `ErrorText`) and
-interactive Client Components (`Button`, `Input`, `Checkbox`, `CheckboxField`,
+(`Icon`, `Shimmer`, `Spinner`, `Divider`, `EmptyComponent`, `ErrorText`,
+`PageHeader`) and interactive Client Components (`Button`, `Input`,
+`SearchInput`, `Pagination`, `ErrorState`, `Checkbox`, `CheckboxField`,
 `Image`, `Switch`, `Tab`, `DefaultModal`, `ModalBackdrop`).
+
+`EmptyComponent` and `PageHeader` take their buttons as `ReactNode` slots
+(`action`, `actions`) so they stay Server-compatible; a component that takes a
+callback prop (`onRetry`, `onPageChange`) is a Client Component.
 
 Any component in `ui/` that uses React hooks (`useState`, `useEffect`,
 `useController`, `useSyncExternalStore`) or interactive callbacks must declare
