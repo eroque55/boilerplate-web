@@ -1,6 +1,8 @@
 'use client';
 
-import { Button } from '@/components/ui';
+import { LogOut } from 'lucide-react';
+
+import { Button, Icon } from '@/components/ui';
 import { APP_NAME } from '@/constants/app';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/hooks/common';
@@ -48,7 +50,7 @@ const AppHeader = () => {
           <Button
             withoutDelay
             className="px-3 py-2"
-            leftIcon={{ name: 'LogoutIcon' }}
+            leftIcon={<Icon icon={LogOut} />}
             text="Sair"
             variant="neutral"
             onClick={handleLogout}

@@ -1,9 +1,12 @@
 'use client';
 
+import { CircleAlert, RefreshCw } from 'lucide-react';
+
 import { handleError } from '@/utils/handleError';
 
 import Button from '../Button';
 import EmptyComponent from '../EmptyComponent';
+import Icon from '../Icon';
 
 type Props = {
   error?: unknown;
@@ -26,7 +29,7 @@ const ErrorState = ({
         onRetry && (
           <Button
             withoutDelay
-            leftIcon={{ name: 'RefreshIcon' }}
+            leftIcon={<Icon icon={RefreshCw} />}
             text={retryText}
             variant="neutral"
             onClick={async () => {
@@ -37,7 +40,7 @@ const ErrorState = ({
       }
       className={className}
       description={error === undefined ? undefined : handleError(error)}
-      icon={{ name: 'WarningCircleIcon' }}
+      icon={<Icon icon={CircleAlert} />}
       title={title}
     />
   );

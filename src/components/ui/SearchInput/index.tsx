@@ -1,5 +1,6 @@
 'use client';
 
+import { Search, X } from 'lucide-react';
 import { InputHTMLAttributes, useRef } from 'react';
 
 import { cn } from '@/utils/cn';
@@ -31,7 +32,7 @@ const SearchInput = ({
   return (
     <div className={cn('relative flex w-full items-center', className)}>
       <span className="pointer-events-none absolute left-3.5 flex items-center text-neutral-400">
-        <Icon name="MagnifyingGlassIcon" size={18} />
+        <Icon icon={Search} size={18} />
       </span>
 
       <input
@@ -64,7 +65,7 @@ const SearchInput = ({
           type="button"
           onClick={clear}
         >
-          <Icon name="XIcon" size={16} />
+          <Icon icon={X} size={16} />
         </button>
       )}
     </div>

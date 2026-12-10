@@ -1,5 +1,7 @@
 'use client';
 
+import { Check } from 'lucide-react';
+
 import { colors } from '@/theme/colors';
 import { cn } from '@/utils/cn';
 
@@ -31,7 +33,7 @@ const Checkbox = ({
       type="button"
       onClick={onChange}
     >
-      {isSelected && <Icon color={colors.white} name="CheckIcon" size={14} />}
+      {isSelected && <Icon color={colors.white} icon={Check} size={14} />}
     </button>
   );
 };

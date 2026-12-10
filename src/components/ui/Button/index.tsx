@@ -1,11 +1,10 @@
 'use client';
 
-import { ButtonHTMLAttributes, MouseEvent } from 'react';
+import { ButtonHTMLAttributes, MouseEvent, ReactNode } from 'react';
 
 import { useDisableDelay } from '@/hooks/common';
 import { cn } from '@/utils/cn';
 
-import Icon, { IconProps } from '../Icon';
 import Spinner from '../Spinner';
 
 import { BUTTON_VARIANTS, ButtonVariant } from './constants';
@@ -14,8 +13,8 @@ type Props = {
   text: string;
   variant?: ButtonVariant;
   wired?: boolean;
-  leftIcon?: IconProps;
-  rightIcon?: IconProps;
+  leftIcon?: ReactNode;
+  rightIcon?: ReactNode;
   withoutDelay?: boolean;
   isLoading?: boolean;
   onClick?: (e: MouseEvent<HTMLButtonElement>) => void | Promise<void>;
@@ -57,7 +56,7 @@ const Button = ({
     <button
       className={cn(
         `flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium transition
-        disabled:cursor-default disabled:opacity-60`,
+        disabled:cursor-default disabled:opacity-60 [&_svg:not([class*='size-'])]:size-4`,
         wired ? styles.wired : styles.solid,
         className,
       )}
@@ -66,7 +65,7 @@ const Button = ({
       onClick={handleClick}
       {...props}
     >
-      {leftIcon && <Icon size={16} {...leftIcon} />}
+      {leftIcon}
 
       <span>{text}</span>
 
@@ -75,7 +74,7 @@ const Button = ({
           <Spinner size={16} />
         </span>
       ) : (
-        rightIcon && <Icon size={16} {...rightIcon} />
+        rightIcon
       )}
     </button>
   );

@@ -2,12 +2,10 @@ import { ReactNode } from 'react';
 
 import { cn } from '@/utils/cn';
 
-import Icon, { IconProps } from '../Icon';
-
 type Props = {
   title?: string;
   description?: string;
-  icon?: IconProps;
+  icon?: ReactNode;
   action?: ReactNode;
   className?: string;
 };
@@ -27,8 +25,8 @@ const EmptyComponent = ({
       )}
     >
       {icon && (
-        <span className="text-neutral-400 dark:text-neutral-500">
-          <Icon size={32} {...icon} />
+        <span className="text-neutral-400 dark:text-neutral-500 [&_svg:not([class*='size-'])]:size-8">
+          {icon}
         </span>
       )}
 

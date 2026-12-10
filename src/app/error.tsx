@@ -1,5 +1,6 @@
 'use client';
 
+import { TriangleAlert } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
@@ -19,7 +20,7 @@ const ErrorPage = ({ error, retry }: Props) => {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
-      <Icon className="text-neutral-400" name="WarningTriangleIcon" size={40} />
+      <Icon className="text-neutral-400" icon={TriangleAlert} size={40} />
 
       <div className="flex flex-col gap-1">
         <p className="text-base font-semibold text-neutral-900 dark:text-neutral-100">

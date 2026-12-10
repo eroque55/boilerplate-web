@@ -38,7 +38,8 @@ is copied into every project — prefer the correct fix over the quick one.
 
 **Stack:** Next.js 16.4 (App Router · Cache Components · Partial Prefetching ·
 Typed Routes) · React 19.2 (Compiler on) · Tailwind CSS 4 · TanStack Query 5 ·
-Zustand 5 · React Hook Form + Zod 4 · Axios · Vitest 5 + Testing Library
+Zustand 5 · React Hook Form + Zod 4 · Axios · Lucide icons · Vitest 5 +
+Testing Library
 
 ## Commands
 
@@ -120,7 +121,7 @@ is green.
 
 ```
 assets/
-  icons/              SVG icons + typed registry (index.ts)
+  icons/              Custom SVGs Lucide lacks (client exceptions) + index.ts
 src/
   app/                Routes. Next.js App Router, file-based.
     page.tsx          Root route. Dispatcher only — see conventions.
@@ -280,7 +281,7 @@ already have been hoisted.
 | A pure helper                              | `utils/`                                                      |
 | A form schema                              | `validation/name.validation.ts`                               |
 | A domain type                              | `types/`                                                      |
-| An SVG icon                                | `assets/icons/Name.svg` + export in `assets/icons/index.ts`   |
+| An icon                                    | `lucide-react`; only if it lacks one, see "Icons"             |
 | Server-only code (Route Handlers)          | `src/server/`, imported only from `src/app/`                  |
 
 ### Server-only code (`src/server/`)
@@ -374,6 +375,24 @@ Dark mode is class-based (`@custom-variant dark (&:where(.dark, .dark *))`).
 Whenever you style surfaces, borders, or text, pair light and dark variants
 explicitly: `bg-white dark:bg-neutral-900`, `border-neutral-200 dark:border-neutral-800`,
 `text-neutral-900 dark:text-neutral-100`.
+
+#### Icons come from Lucide
+
+Every icon is a `lucide-react` component rendered through `Icon` from
+`@/components/ui`: `<Icon icon={Eye} size={18} />`. Browse the set at
+https://lucide.dev/icons and import icons by name, so the bundle carries only
+the ones used. A custom SVG is the exception, for an icon the client's design
+requires and Lucide lacks (a brand logo, a bespoke pictogram): save it as
+`assets/icons/Name.svg`, export it from `assets/icons/index.ts` as `NameIcon`,
+and pass it to the same `Icon`. Draw it on a 24×24 `viewBox` with
+`stroke="currentColor"` so `color`, `size` and `strokeWidth` work as they do
+for Lucide. Never use a custom SVG for something Lucide already has.
+
+Components that show an icon in a slot (`Button` `leftIcon`/`rightIcon`,
+`Input` `leftIcon`/`rightIcon`, `EmptyComponent` `icon`) take an element, not
+props: `leftIcon={<Icon icon={Plus} />}`. The slot sizes an icon that has no
+`size-*` class (16px in `Button`, 18px in `Input`, 32px in `EmptyComponent`).
+See `.agents/rules/gotchas.md` for why it is an element.
 
 #### Language
 

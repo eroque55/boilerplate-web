@@ -55,7 +55,11 @@ For hooks needing React Query, pass `createWrapper()` from `@/test/utils` as
 
 `vitest.config.mts` loads `vite-plugin-svgr` with `include: '**/*.svg'`, matching
 the Turbopack SVGR loader in `next.config.ts`. Components rendering `<Icon />`
-work in tests without manual module mocks.
+work in tests without manual module mocks, with a Lucide icon or a custom SVG.
+`src/test/fixtures/CustomIcon.svg` keeps the custom-SVG path covered by the
+`Icon` test while `assets/icons/` is empty. An unlabelled `Icon` is
+`aria-hidden`, so query it by the control around it; give it a `label` when a
+test needs `getByRole('img')`.
 
 ## Timers
 

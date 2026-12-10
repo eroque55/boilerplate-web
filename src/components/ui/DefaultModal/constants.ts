@@ -1,3 +1,5 @@
+import { CircleAlert, CircleCheck, TriangleAlert } from 'lucide-react';
+
 import { ModalType } from '@/store/defaultModalStore';
 import { colors } from '@/theme/colors';
 
@@ -14,19 +16,19 @@ export const MODAL_VARIANTS: Record<
   }
 > = {
   default: {
-    icon: 'WarningCircleIcon',
+    icon: CircleAlert,
     iconColor: colors.primary,
     badgeClassName: 'bg-primary/10 dark:bg-primary/20',
     buttonVariant: 'primary',
   },
   success: {
-    icon: 'CheckCircleIcon',
+    icon: CircleCheck,
     iconColor: colors.alert.success,
     badgeClassName: 'bg-alert-success/10 dark:bg-alert-success/20',
     buttonVariant: 'success',
   },
   error: {
-    icon: 'WarningTriangleIcon',
+    icon: TriangleAlert,
     iconColor: colors.alert.error,
     badgeClassName: 'bg-alert-error/10 dark:bg-alert-error/20',
     buttonVariant: 'danger',

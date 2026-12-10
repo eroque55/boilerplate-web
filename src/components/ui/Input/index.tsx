@@ -1,8 +1,10 @@
 'use client';
 
+import { Eye, EyeOff } from 'lucide-react';
 import {
   ChangeEvent,
   InputHTMLAttributes,
+  ReactNode,
   TextareaHTMLAttributes,
   useState,
 } from 'react';
@@ -16,14 +18,14 @@ import { colors } from '@/theme/colors';
 import { cn } from '@/utils/cn';
 
 import ErrorText from '../ErrorText';
-import Icon, { IconProps } from '../Icon';
+import Icon from '../Icon';
 
 type SharedProps<TFieldValues extends FieldValues> = {
   label?: string;
   placeholder?: string;
   isPassword?: boolean;
-  leftIcon?: IconProps;
-  rightIcon?: IconProps;
+  leftIcon?: ReactNode;
+  rightIcon?: ReactNode;
   hint?: string;
   mask?: (value: string) => string;
   hideErrorMessage?: boolean;
@@ -50,6 +52,9 @@ type MultiLineProps = {
 
 type Props<TFieldValues extends FieldValues> = SharedProps<TFieldValues> &
   (SingleLineProps | MultiLineProps);
+
+const ICON_SLOT_CLASSES =
+  "pointer-events-none absolute flex items-center text-neutral-400 [&_svg:not([class*='size-'])]:size-4.5";
 
 const BASE_CLASSES =
   'w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-3 text-sm text-neutral-900 transition outline-none placeholder:text-neutral-400 hover:border-neutral-300 focus:border-primary disabled:bg-neutral-100 aria-invalid:border-alert-error dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:placeholder:text-neutral-500 dark:hover:border-neutral-600 dark:focus:border-primary dark:disabled:bg-neutral-900';
@@ -94,9 +99,7 @@ const Input = <TFieldValues extends FieldValues>(
 
       <div className="relative flex items-center">
         {leftIcon && (
-          <span className="pointer-events-none absolute left-3.5 flex items-center text-neutral-400">
-            <Icon size={18} {...leftIcon} />
-          </span>
+          <span className={cn(ICON_SLOT_CLASSES, 'left-3.5')}>{leftIcon}</span>
         )}
 
         {props.multiline ? (
@@ -152,8 +155,8 @@ const Input = <TFieldValues extends FieldValues>(
         )}
 
         {rightIcon && !isPassword && (
-          <span className="pointer-events-none absolute right-3.5 flex items-center text-neutral-400">
-            <Icon size={18} {...rightIcon} />
+          <span className={cn(ICON_SLOT_CLASSES, 'right-3.5')}>
+            {rightIcon}
           </span>
         )}
 
@@ -168,7 +171,7 @@ const Input = <TFieldValues extends FieldValues>(
           >
             <Icon
               color={passwordHidden ? colors.neutral[400] : colors.primary}
-              name={passwordHidden ? 'EyeOffIcon' : 'EyeIcon'}
+              icon={passwordHidden ? EyeOff : Eye}
               size={18}
             />
           </button>

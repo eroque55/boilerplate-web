@@ -51,7 +51,7 @@ const DefaultModal = () => {
         role="dialog"
       >
         <div className={`rounded-full p-3.5 ${variant.badgeClassName}`}>
-          <Icon color={variant.iconColor} name={variant.icon} />
+          <Icon color={variant.iconColor} icon={variant.icon} />
         </div>
 
         <div className="flex w-full flex-col items-center gap-2 text-center">

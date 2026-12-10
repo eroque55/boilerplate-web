@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Decisions already made in this Next.js app: route guards in proxy.ts, Cache Components and ClientOnly, dynamic [id] routes, zero-FOUC dark mode, session cookies, token refresh, error boundaries, API errors, the TypeScript pin, 'use client' placement and the AGENTS.md block next dev writes. Read before touching routing, auth, dark mode or dependencies."
+description: "Decisions already made in this Next.js app: route guards in proxy.ts, Cache Components and ClientOnly, dynamic [id] routes, zero-FOUC dark mode, session cookies, token refresh, error boundaries, API errors, the TypeScript pin, 'use client' placement, icons across the server/client boundary and the AGENTS.md block next dev writes. Read before touching routing, auth, dark mode or dependencies."
 ---
 
 # Gotchas
@@ -161,6 +161,22 @@ Any component in `ui/` that uses React hooks (`useState`, `useEffect`,
 `ui/index.ts`. Otherwise, importing `{ Icon } from '@/components/ui'` inside a
 Server Component fails `next build` when Turbopack evaluates sibling exports in
 the RSC module graph.
+
+## Icons cross the server/client boundary as elements
+
+A Lucide icon (`Eye`) and a custom SVG (`ClientLogoIcon`) are components, that
+is, functions. A Server Component cannot pass a function as a prop to a Client
+Component, so `<Button leftIcon={{ icon: Plus }} />` would fail at render when
+the caller is a Server Component. That is why `Button`, `Input` and
+`EmptyComponent` take icon **elements** (`leftIcon={<Icon icon={Plus} />}`):
+the element is rendered where it is written and crosses the boundary as RSC
+payload. Keep any new icon slot in `ui/` a `ReactNode`. Passing the component
+itself is fine only between Client Components, or into a Server-compatible
+component such as `Icon` (as `DefaultModal` does with its variants).
+
+The slot sizes its icon with `[&_svg:not([class*='size-'])]:size-4`, because a
+CSS width beats the `width` attribute `Icon` sets. To give one icon another
+size inside a slot, pass a class: `<Icon className="size-5" icon={Plus} />`.
 
 ## Keep `<!-- BEGIN:nextjs-agent-rules -->` in `AGENTS.md`
 

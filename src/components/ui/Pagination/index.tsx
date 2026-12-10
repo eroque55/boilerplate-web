@@ -1,5 +1,7 @@
 'use client';
 
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+
 import { TPaginationMeta } from '@/types/api';
 import { cn } from '@/utils/cn';
 
@@ -47,7 +49,7 @@ const Pagination = ({
           type="button"
           onClick={() => onPageChange(page - 1)}
         >
-          <Icon name="ChevronIcon" size={14} />
+          <Icon icon={ChevronLeft} size={14} />
         </button>
 
         <span className="text-sm text-neutral-600 tabular-nums dark:text-neutral-300">
@@ -61,7 +63,7 @@ const Pagination = ({
           type="button"
           onClick={() => onPageChange(page + 1)}
         >
-          <Icon name="ChevronIcon" rotate={180} size={14} />
+          <Icon icon={ChevronRight} size={14} />
         </button>
       </div>
     </nav>

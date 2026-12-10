@@ -1,20 +1,4 @@
-export { default as ArrowIcon } from './Arrow.svg';
-export { default as BinIcon } from './Bin.svg';
-export { default as CalendarIcon } from './Calendar.svg';
-export { default as CheckIcon } from './Check.svg';
-export { default as CheckCircleIcon } from './CheckCircle.svg';
-export { default as ChevronIcon } from './Chevron.svg';
-export { default as EditIcon } from './Edit.svg';
-export { default as EyeIcon } from './Eye.svg';
-export { default as EyeOffIcon } from './EyeOff.svg';
-export { default as HomeIcon } from './Home.svg';
-export { default as InfoCircleIcon } from './InfoCircle.svg';
-export { default as LogoutIcon } from './Logout.svg';
-export { default as MagnifyingGlassIcon } from './MagnifyingGlass.svg';
-export { default as MinusIcon } from './Minus.svg';
-export { default as PlusIcon } from './Plus.svg';
-export { default as RefreshIcon } from './Refresh.svg';
-export { default as UserIcon } from './User.svg';
-export { default as WarningCircleIcon } from './WarningCircle.svg';
-export { default as WarningTriangleIcon } from './WarningTriangle.svg';
-export { default as XIcon } from './X.svg';
+// Custom SVGs only: icons the client's design needs and Lucide lacks (brand
+// logos, bespoke illustrations). Everything else comes from `lucide-react`.
+// export { default as ClientLogoIcon } from './ClientLogo.svg';
+export {};
